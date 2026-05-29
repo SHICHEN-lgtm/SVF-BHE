@@ -1,0 +1,60 @@
+# ===================== 全局配置 =====================
+global:
+  cuda_visible_devices: "0"  # 指定使用的GPU
+
+# ===================== 新增：详细数据配置 =====================
+data:
+  root_path: "./data"                  # 数据根目录
+  s1_channel: 2                        # S1数据通道数
+  s2_channel: 4                        # S2数据通道数
+  poi_channel: 6                       # POI数据通道数
+  img_size: 256                        # 输入图像尺寸
+  patch_size: 16                       # PLMAM分块尺寸
+  train_split: 0.7                     # 训练集占比
+  val_split: 0.2                       # 验证集占比
+  test_split: 0.1                      # 测试集占比
+  batch_size: 4                        # 批次大小（Mamba耗显存，建议小批次）
+  num_workers: 4                       # 数据加载线程数
+
+# ===================== 原有：数据路径配置（保留，用于实际数据加载） =====================
+data_paths:
+  csv_path: "/home/ubuntu/tx_height_dataset/AllAreas_overlop0.0/file/datalist_train.csv"  # 数据列表CSV
+  s2_fold: "/home/ubuntu/tx_height_dataset/AllAreas_overlop0.0/s2"  # 哨兵2数据路径
+  s1_fold: "/home/ubuntu/tx_height_dataset/AllAreas_overlop0.0/s1"  # 哨兵1数据路径
+  poi_fold: "/home/ubuntu/tx_height_dataset/AllAreas_overlop0.0/poi_feature"  # POI特征路径
+  label_fold: "/home/ubuntu/tx_height_dataset/AllAreas_overlop0.0/WSF"  # 建筑足迹标签路径
+  height_fold: "/home/ubuntu/tx_height_dataset/AllAreas_overlop0.0/height"  # 高度数据路径
+
+# ===================== 新增：详细模型配置（含Mamba参数） =====================
+model:
+  n_classes: 1                         # 输出类别数（回归任务：1个高度值）
+  d_state: 16                          # Mamba模块d_state参数
+  d_conv: 3                            # Mamba模块d_conv参数
+  expand: 2                            # Mamba模块expand参数
+  model_save_path: "./checkpoints"     # 模型保存目录（备用，优先使用output中的实际路径）
+  best_model_name: "ms_mlg_gu2_bhe_best.pth"  # 最优模型文件名（备用）
+  out_classes: 1                       # 兼容原有配置，输出通道数（回归任务=1）
+
+# ===================== 新增：详细训练配置 =====================
+training:
+  device: "cuda:0"                     # 训练设备（cpu/cuda:0）
+  epochs: 200                          # 最大训练轮数（兼容原有200轮配置）
+  lr: 3e-3                             # 学习率（兼容原有3e-3配置，可按需改为3e-4）
+  weight_decay: 0.0005                 # 权重衰减（兼容原有0.0005配置，可按需改为1e-5）
+  patience: 10                         # 早停耐心值（验证集指标不提升则停止，代码中未启用）
+  min_delta: 1e-4                      # 早停最小变化值（低于此则认为无提升，代码中未启用）
+  criterion: "MSELoss"                 # 损失函数（回归任务：MSELoss/MAELoss）
+  optimizer: "SGD"                     # 优化器（兼容原有SGD，可改为AdamW/Adam）
+  scheduler: "StepLR"                  # 学习率调度器
+  step_size: 1                         # StepLR调度步长（兼容原有1步配置，可按需改为30）
+  gamma: 0.98                          # 学习率衰减系数（兼容原有0.98配置，可按需改为0.1）
+  momentum: 0.9                        # SGD动量参数（保留原有配置）
+  valid_rate: 0.2                      # 验证集比例（兼容原有配置）
+  norm_val: 255                        # 归一化参数（保留原有配置）
+  model_name: "newMamba_Enhanced_LMAM_Unetplusplus"  # 模型名称（保留原有配置）
+
+# ===================== 原有：输出路径配置（保留，用于实际结果保存） =====================
+output:
+  model_save_path: "/home/ubuntu/tx_height_dataset/MSF-BHE/result/训练-重叠率0.0/{}_3Areas.pth"  # 模型保存路径（{}占位符替换模型名）
+  loss_plot_path: "/home/ubuntu/tx_height_dataset/MSF-BHE/result/训练-重叠率0.0/loss_3Areas_plot.png"  # 损失曲线保存路径
+  loss_csv_path: "/home/ubuntu/tx_height_dataset/MSF-BHE/result/训练-重叠率0.0/loss_3Areas_history.csv"  # 损失历史CSV保存路径
